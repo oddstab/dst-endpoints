@@ -87,7 +87,7 @@
   "note": "route only",
   "status": 200,
   "verdict": "WORKS",
-  "detail": "{\"SecurityTxt\": \"https://www.klei.com/.well-known/security.txt\", \"Error\": false, \"Token\": \"pcl-sing^<redacted>", \"UserID\": \"KU_XXXX-XXXX\", \"ApuIDs\": {}, \"Li"
+  "detail": "{\"SecurityTxt\": \"https://www.klei.com/.well-known/security.txt\", \"Error\": false, \"Token\": \"pcl-sing^<redacted>\", \"UserID\": \"KU_XXXX-XXXX\", \"ApuIDs\": {}, \"Li"
  },
  {
   "group": "auth",
@@ -137,7 +137,7 @@
   "note": "route only",
   "status": 200,
   "verdict": "WORKS",
-  "detail": "{\"SecurityTxt\": \"https://www.klei.com/.well-known/security.txt\", \"Error\": false, \"Token\": \"pgs-sing^<redacted>", \"Key\": \"4o8ko3Xqti3O6MPIOwgGGcmKglGD5JQtVH"
+  "detail": "{\"SecurityTxt\": \"https://www.klei.com/.well-known/security.txt\", \"Error\": false, \"Token\": \"pgs-sing^<redacted>\", \"Key\": \"<redacted>"
  },
  {
   "group": "auth",

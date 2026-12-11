@@ -18,6 +18,20 @@ import urllib.request
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 LOGIN = "https://login.kleientertainment.com"
+
+# 回應本文進 results.json 前先遮蔽權杖。前綴規則抓 pcl-/pgs- token，
+# 長字串規則抓 response 裡其他 32 字元以上的英數值（例如 GameSessionToken 的 Key）。
+# ponytail: 32 字元是固定門檻，真的出現更短的金鑰就要改門檻或改用欄位白名單。
+_SECRET_TOKEN = re.compile(r"\b(pcl-sing\^|pgs-sing\^)[A-Za-z0-9+/=._-]+")
+_SECRET_OPAQUE = re.compile(r"\b[A-Za-z0-9+=_-]{32,}\b")
+
+
+def scrub(text):
+    """把回應中的權杖換成 <redacted>，其餘保持原樣。"""
+    return _SECRET_OPAQUE.sub("<redacted>", _SECRET_TOKEN.sub(r"\1<redacted>", text))
+
+
+
 ITEMS = "https://items.kleientertainment.com"
 LOBBY = "https://lobby-v2.klei.com"
 
@@ -105,7 +119,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--game")
     ap.add_argument("--out", default="results.json")
+    ap.add_argument("--self-test", action="store_true", help="驗證遮蔽規則後結束，不發任何請求")
     args = ap.parse_args()
+
+    if args.self_test:
+        assert scrub('{"Token": "pcl-sing^AbC123", "UserID": "KU_XXXX-XXXX"}') == \
+            '{"Token": "pcl-sing^<redacted>", "UserID": "KU_XXXX-XXXX"}'
+        assert scrub('{"Key": "Ab3De5Gh7Jk9Mn2Pq4Rs6Tu8Vw0Xy1Za2B"}') == '{"Key": "<redacted>"}'
+        assert scrub("/clientitems/DST/GrantSkinDLCEntitlements") == "/clientitems/DST/GrantSkinDLCEntitlements"
+        print("self-test ok")
+        return
+
     out_path = os.path.abspath(args.out)        # steam_ticket() changes cwd
 
     game = find_game(args.game)
@@ -229,6 +253,7 @@ def main():
     for group, label, (method, url, body, hdrs), note in controls + probes:
         status, raw = call(method, url, body, hdrs)
         verdict, detail = classify(status, raw)
+        detail = scrub(detail)
         print(f"{verdict:12s} {group:7s} {label:34s} {status:4d} {detail[:100]}", flush=True)
         results.append({"group": group, "name": label, "method": method, "url": url,
                         "note": note, "status": status, "verdict": verdict, "detail": detail})
